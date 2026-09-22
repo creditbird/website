@@ -48,7 +48,7 @@
           <p class="p-sm text-muted-foreground text-center">Tập đoàn Bán lẻ & Sản xuất · Triển khai ERP, Nhân sự IT & Scent Marketing</p>
           <a 
             href="#cta" 
-            class="relative inline-flex cursor-pointer items-center justify-center whitespace-nowrap rounded-md text-sm ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 font-mono font-medium bg-[#22439c] text-white hover:bg-[#3287ff] px-8 h-9 uppercase self-center shadow-sm transition-colors"
+            class="relative inline-flex cursor-pointer items-center justify-center whitespace-nowrap rounded-md text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 font-mono font-medium bg-[#22439c] text-white hover:bg-[#3287ff] px-8 h-9 uppercase self-center shadow-sm transition-colors"
           >
             Khám phá câu chuyện hợp tác
           </a>

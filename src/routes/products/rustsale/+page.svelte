@@ -255,8 +255,11 @@
             <span class="w-2.5 h-2.5 rounded-full bg-[#22c55e]"></span>
             <span class="ml-2 text-[#94a3b8] font-bold">RustSale_Omnichannel_Desktop_v2.4.0</span>
           </div>
-          <span class="text-emerald-400 font-bold flex items-center gap-1.5">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+          <span class="text-emerald-400 font-bold flex items-center gap-2">
+            <span class="relative flex h-2 w-2 items-center justify-center shrink-0">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-400"></span>
+            </span>
             CONNECTED (TOKIO_RUST)
           </span>
         </div>

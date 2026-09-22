@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { slide, scale } from 'svelte/transition';
+  import { cubicOut } from 'svelte/easing';
   import {
     Menu,
     X,
@@ -136,7 +138,7 @@
 </div>
 
 <!-- Header Navigation -->
-<header class="h-[72px] border-b border-[#e2e8f0] bg-white/95 backdrop-blur-md sticky top-0 z-50 transition-transform duration-300 ease-in-out {isHeaderVisible ? 'translate-y-0' : '-translate-y-[calc(100%+1px)]'} {isScrolledPastTop ? 'shadow-xs' : ''}">
+<header class="h-[72px] border-b border-[#e2e8f0] bg-white/95 backdrop-blur-md sticky top-0 z-50 transition-transform duration-200 [transition-timing-function:cubic-bezier(0.23,1,0.32,1)] {isHeaderVisible ? 'translate-y-0' : '-translate-y-[calc(100%+1px)]'} {isScrolledPastTop ? 'shadow-xs' : ''}">
   <div class="strict-grid-container flex items-center justify-between h-full relative">
 
     <!-- Logo + Brand Wordmark -->
@@ -189,6 +191,8 @@
         {#if activeDropdown === 'software'}
           <div
             class="absolute top-[calc(100%+12px)] left-0 w-[420px] bg-white border border-[#e2e8f0] rounded-lg shadow-xl p-4 z-50 flex flex-col gap-2 before:content-[''] before:absolute before:-top-3 before:left-0 before:w-full before:h-3"
+            style="transform-origin: top left;"
+            transition:scale={{ duration: 160, start: 0.96, opacity: 0, easing: cubicOut }}
           >
             <a
               href={localizeHref('/solutions/software')}
@@ -284,6 +288,8 @@
         {#if activeDropdown === 'legal'}
           <div
             class="absolute top-[calc(100%+12px)] right-0 w-[300px] bg-white border border-[#e2e8f0] rounded-lg shadow-xl p-4 z-50 flex flex-col gap-1.5 before:content-[''] before:absolute before:-top-3 before:left-0 before:w-full before:h-3"
+            style="transform-origin: top right;"
+            transition:scale={{ duration: 160, start: 0.96, opacity: 0, easing: cubicOut }}
           >
             <a href={localizeHref('/#about')} onclick={handleNavClick} class="p-2 rounded hover:bg-[#f8fafc] text-xs font-medium text-[#090e1f] flex items-center justify-between">
               <span>{m.nav_about()}</span>
@@ -348,7 +354,10 @@
 
   <!-- Mobile Drawer Menu -->
   {#if mobileMenuOpen}
-    <div class="lg:hidden bg-white border-b border-[#e2e8f0] px-5 py-4 flex flex-col gap-4 shadow-xl {isScrolledPastTop ? 'max-h-[calc(100vh-72px)]' : 'max-h-[calc(100vh-110px)]'} overflow-y-auto">
+    <div
+      class="lg:hidden bg-white border-b border-[#e2e8f0] px-5 py-4 flex flex-col gap-4 shadow-xl {isScrolledPastTop ? 'max-h-[calc(100vh-72px)]' : 'max-h-[calc(100vh-110px)]'} overflow-y-auto"
+      transition:slide={{ duration: 220, easing: cubicOut }}
+    >
 
       <!-- Mobile Language Switcher -->
       <LanguageSwitcher variant="mobile" />
@@ -375,7 +384,10 @@
         </button>
 
         {#if mobileSoftwareOpen}
-          <div class="flex flex-col gap-1 pt-1.5 pl-2">
+          <div
+            class="flex flex-col gap-1 pt-1.5 pl-2"
+            transition:slide={{ duration: 180, easing: cubicOut }}
+          >
             <a
               href={localizeHref('/solutions/software')}
               onclick={handleNavClick}

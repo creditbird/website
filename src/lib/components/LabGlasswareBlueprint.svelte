@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { fly } from 'svelte/transition';
+  import { cubicOut } from 'svelte/easing';
   import { FlaskConical, Sparkles, Activity, FileCheck } from 'lucide-svelte';
   import { getLocale } from '$lib/paraglide/runtime';
 
@@ -215,7 +217,7 @@
       <!-- ========================================================================= -->
       <!-- svelte-ignore a11y_no_static_element_interactions -->
       <g 
-        class="cursor-pointer transition-transform duration-200 hover:scale-[1.02]"
+        class="glassware-module cursor-pointer"
         onmouseenter={() => activeItem = 'flask'}
         onmouseleave={() => activeItem = null}
       >
@@ -287,7 +289,7 @@
       <!-- ========================================================================= -->
       <!-- svelte-ignore a11y_no_static_element_interactions -->
       <g 
-        class="cursor-pointer transition-transform duration-200 hover:scale-[1.02]"
+        class="glassware-module cursor-pointer"
         onmouseenter={() => activeItem = 'condenser'}
         onmouseleave={() => activeItem = null}
       >
@@ -353,7 +355,7 @@
       <!-- ========================================================================= -->
       <!-- svelte-ignore a11y_no_static_element_interactions -->
       <g 
-        class="cursor-pointer transition-transform duration-200 hover:scale-[1.02]"
+        class="glassware-module cursor-pointer"
         onmouseenter={() => activeItem = 'separator'}
         onmouseleave={() => activeItem = null}
       >
@@ -428,7 +430,7 @@
       <!-- ========================================================================= -->
       <!-- svelte-ignore a11y_no_static_element_interactions -->
       <g 
-        class="cursor-pointer transition-transform duration-200 hover:scale-[1.02]"
+        class="glassware-module cursor-pointer"
         onmouseenter={() => activeItem = 'gcms'}
         onmouseleave={() => activeItem = null}
       >
@@ -494,7 +496,7 @@
       <!-- ========================================================================= -->
       <!-- svelte-ignore a11y_no_static_element_interactions -->
       <g 
-        class="cursor-pointer transition-transform duration-200 hover:scale-[1.02]"
+        class="glassware-module cursor-pointer"
         onmouseenter={() => activeItem = 'nano'}
         onmouseleave={() => activeItem = null}
       >
@@ -570,7 +572,10 @@
     {#if activeItem}
       {@const item = items.find(i => i.id === activeItem)}
       {#if item}
-        <div class="absolute bottom-1 left-3 right-3 bg-[#0c1633]/95 backdrop-blur-sm text-white px-3 py-1 font-mono text-[10px] flex items-center justify-between border border-[rgba(96,165,250,0.4)] shadow-lg animate-in fade-in slide-in-from-bottom-1 duration-150 z-10">
+        <div 
+          class="absolute bottom-1 left-3 right-3 bg-[#0c1633]/95 backdrop-blur-sm text-white px-3 py-1 font-mono text-[10px] flex items-center justify-between border border-[rgba(96,165,250,0.4)] shadow-lg z-10"
+          transition:fly={{ duration: 150, y: 6, opacity: 0, easing: cubicOut }}
+        >
           <div class="flex items-center gap-2">
             <span class="text-[#60a5fa] font-bold">[{item.name}]</span>
             <span class="text-[#cbd5e1] hidden sm:inline">{item.desc}</span>
@@ -581,3 +586,14 @@
     {/if}
   </div>
 </div>
+
+<style>
+  .glassware-module {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 180ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .glassware-module:hover {
+    transform: scale(1.025);
+  }
+</style>

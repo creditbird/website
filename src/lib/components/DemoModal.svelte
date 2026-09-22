@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { fade, scale } from 'svelte/transition';
+  import { cubicOut } from 'svelte/easing';
   import { X, CheckCircle2, ArrowRight, ShieldCheck, PhoneCall, MessageCircle, AlertCircle } from 'lucide-svelte';
   import * as m from '$lib/paraglide/messages';
   import { PUBLIC_TURNSTILE_SITE_KEY } from '$env/static/public';
@@ -186,12 +188,16 @@
 
 {#if isOpen}
   <div
-    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200"
+    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
+    transition:fade={{ duration: 180, easing: cubicOut }}
     role="dialog"
     aria-modal="true"
   >
     <!-- Modal Card -->
-    <div class="relative w-full max-w-lg bg-white border border-[#cbd5e1] rounded-xl shadow-[0_24px_70px_rgba(0,0,0,0.22)] overflow-hidden text-left max-h-[92vh] flex flex-col">
+    <div
+      class="relative w-full max-w-lg bg-white border border-[#cbd5e1] rounded-xl shadow-[0_24px_70px_rgba(0,0,0,0.22)] overflow-hidden text-left max-h-[92vh] flex flex-col"
+      transition:scale={{ duration: 220, start: 0.96, opacity: 0, easing: cubicOut }}
+    >
 
       <!-- Close Button -->
       <button

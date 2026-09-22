@@ -94,7 +94,10 @@ html {
   --radius-lg: 12px;
   --radius-full: 9999px;
 
-  /* Springs & Motion */
+  /* Springs & Motion Tokens (Emil Kowalski Design Engineering Standard) */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
   --duration-micro: 150ms;
   --duration-snappy: 200ms;
@@ -323,7 +326,10 @@ html {
   border: 1px solid transparent;
   cursor: pointer;
   text-decoration: none;
-  transition: all var(--duration-micro) var(--ease-spring);
+  transition: transform var(--duration-micro) var(--ease-out),
+              background-color var(--duration-micro) ease,
+              border-color var(--duration-micro) ease,
+              box-shadow var(--duration-micro) ease;
   box-shadow: 0 1px 3px rgba(34, 67, 156, 0.2), 0 1px 2px rgba(0, 0, 0, 0.06);
 }
 
@@ -335,7 +341,8 @@ html {
 
 .btn-cta-primary:active {
   background-color: #152c66;
-  transform: translateY(1px);
+  transform: scale(0.97);
+  box-shadow: 0 1px 2px rgba(34, 67, 156, 0.2);
 }
 
 .btn-cta-outline {
@@ -355,7 +362,10 @@ html {
   border-radius: var(--radius-sm);
   cursor: pointer;
   text-decoration: none;
-  transition: all var(--duration-micro) var(--ease-spring);
+  transition: transform var(--duration-micro) var(--ease-out),
+              background-color var(--duration-micro) ease,
+              border-color var(--duration-micro) ease,
+              color var(--duration-micro) ease;
 }
 
 .btn-cta-outline:hover {
@@ -366,7 +376,7 @@ html {
 }
 
 .btn-cta-outline:active {
-  transform: translateY(1px);
+  transform: scale(0.97);
 }
 
 /* Crisp Section Surface Utilities (No intrusive square grids!) */
@@ -382,18 +392,20 @@ html {
   background-image: none !important;
 }
 
-/* Octi-Grow Bar Chart Animation (Formance Parity) */
+/* Octi-Grow Bar Chart Animation (Formance Parity & Physicality Compliant) */
 @keyframes octiGrow {
   0% {
-    transform: scaleY(0);
+    transform: scaleY(0.08);
+    opacity: 0;
   }
   100% {
     transform: scaleY(1);
+    opacity: 1;
   }
 }
 
 .octi-grow {
-  animation: octiGrow 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: octiGrow 0.5s var(--ease-spring, cubic-bezier(0.16, 1, 0.3, 1)) forwards;
   transform-origin: bottom;
 }
 
@@ -762,9 +774,10 @@ header.strict-grid:after,
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .strict-grid,
-  .strict-grid:after {
-    background-image: none !important;
+  .octi-grow {
+    animation: none !important;
+    transform: scaleY(1) !important;
+    opacity: 1 !important;
   }
 }
 

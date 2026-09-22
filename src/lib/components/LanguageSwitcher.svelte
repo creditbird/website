@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { scale } from 'svelte/transition';
+  import { cubicOut } from 'svelte/easing';
   import { page } from '$app/state';
   import { getLocale, locales, localizeHref } from '$lib/paraglide/runtime';
   import * as m from '$lib/paraglide/messages';
@@ -75,7 +77,9 @@
 
     {#if isOpen}
       <div 
-        class="absolute right-0 mt-1.5 w-64 rounded-lg bg-white shadow-xl border border-[#e2e8f0] p-1.5 z-50 animate-in fade-in zoom-in-95 duration-100 grid-ring"
+        class="absolute right-0 mt-1.5 w-64 rounded-lg bg-white shadow-xl border border-[#e2e8f0] p-1.5 z-50 grid-ring"
+        style="transform-origin: top right;"
+        transition:scale={{ duration: 160, start: 0.95, opacity: 0, easing: cubicOut }}
       >
         <div class="px-2.5 py-1.5 text-[11px] font-mono font-semibold text-[#64748b] uppercase tracking-wider border-b border-[#f1f5f9] mb-1">
           {m.lang_select_title()}
