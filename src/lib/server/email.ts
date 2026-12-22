@@ -14,9 +14,10 @@ export interface LeadSubmission {
 
 export const SERVICE_LABELS: Record<string, string> = {
   software: 'Phát triển Phần mềm theo yêu cầu (Web / Mobile Apps)',
-  erp: 'Hệ sinh thái Quản trị ERP & CRM Doanh nghiệp (RustSale)',
+  erp: 'Hệ sinh thái Quản trị ERP & CRM Doanh nghiệp (RSale)',
   scent: 'Giải pháp Tiếp thị Mùi hương & Máy khuếch tán HVAC (Scent Marketing)',
-  it: 'Cung ứng Nhân sự IT & Biệt đội Công nghệ Chuyên trách'
+  it: 'Cung ứng Nhân sự IT & Biệt đội Công nghệ Chuyên trách',
+  'drayage-ai': 'Drayage AI — Free 48-Hour 5-Photo Accuracy Audit'
 };
 
 function escapeHtml(str: string): string {

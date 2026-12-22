@@ -39,6 +39,18 @@
 
   const currentInfo = $derived(languageMap[currentLocale] || { name: 'Language', native: currentLocale.toUpperCase(), flag: '🌐' });
 
+  const isDrayageRoute = $derived.by(() => {
+    const clean = page.url.pathname.replace(/\/+$/, '') || '/';
+    return clean === '/drayage-ai' || /^\/[a-z]{2}\/drayage-ai$/i.test(clean);
+  });
+
+  function getLocaleHref(loc: string): string {
+    if (isDrayageRoute && (loc === 'vi' || loc === 'en')) {
+      return `/drayage-ai?lang=${loc}`;
+    }
+    return localizeHref(page.url.pathname, { locale: loc as (typeof locales)[number] });
+  }
+
   function toggleDropdown(e: MouseEvent) {
     e.stopPropagation();
     isOpen = !isOpen;
@@ -50,7 +62,10 @@
     }
   }
 
-  function handleSelect() {
+  function handleSelect(loc?: string) {
+    if (loc && typeof document !== 'undefined' && isDrayageRoute) {
+      document.cookie = `PARAGLIDE_LOCALE=${loc}; path=/; max-age=34560000; SameSite=Lax`;
+    }
     isOpen = false;
   }
 </script>
@@ -89,10 +104,10 @@
             {@const info = languageMap[loc] || { name: loc, native: loc, flag: '🌐' }}
             {@const isSelected = currentLocale === loc}
             <a
-              href={localizeHref(page.url.pathname, { locale: loc })}
+              href={getLocaleHref(loc)}
               data-sveltekit-reload
               hreflang={loc}
-              onclick={handleSelect}
+              onclick={() => handleSelect(loc)}
               class="flex items-center justify-between px-2.5 py-1.5 rounded-md text-xs transition-colors {isSelected ? 'bg-[#edf2ff] text-[var(--cb-cobalt-700)] font-semibold' : 'text-[#334155] hover:bg-[#f8fafc] hover:text-[#090e1f]'}"
             >
               <div class="flex items-center gap-2">
@@ -123,9 +138,10 @@
         {@const info = languageMap[loc] || { name: loc, native: loc, flag: '🌐' }}
         {@const isSelected = currentLocale === loc}
         <a
-          href={localizeHref(page.url.pathname, { locale: loc })}
+          href={getLocaleHref(loc)}
           data-sveltekit-reload
           hreflang={loc}
+          onclick={() => handleSelect(loc)}
           class="flex items-center gap-2 px-2.5 py-1.5 rounded border text-xs transition-colors {isSelected ? 'bg-[#edf2ff] border-[#c2d2fc] text-[var(--cb-cobalt-700)] font-semibold' : 'border-[#e2e8f0] bg-white text-[#475569] hover:bg-[#f8fafc]'}"
         >
           <span class="text-sm shrink-0">{info.flag}</span>
@@ -146,9 +162,10 @@
         {@const info = languageMap[loc] || { name: loc, native: loc, flag: '🌐' }}
         {@const isSelected = currentLocale === loc}
         <a
-          href={localizeHref(page.url.pathname, { locale: loc })}
+          href={getLocaleHref(loc)}
           data-sveltekit-reload
           hreflang={loc}
+          onclick={() => handleSelect(loc)}
           class="font-mono text-xs px-2 py-0.5 rounded transition-colors {isSelected ? 'bg-[var(--cb-cobalt-500)] text-white font-bold' : 'text-[#94a3b8] hover:text-white bg-[rgba(255,255,255,0.05)] hover:bg-[rgba(255,255,255,0.1)]'}"
           title={info.native}
         >

@@ -5,6 +5,7 @@ const SITE_URL = 'https://creditbirdtech.com';
 
 const routes = [
   '/',
+  '/drayage-ai',
   '/solutions/software',
   '/solutions/erp',
   '/solutions/scent-marketing',
@@ -37,7 +38,14 @@ export const GET: RequestHandler = async () => {
     for (const locale of locales) {
       const pagePath = toCleanPath(localizeHref(route, { locale }));
       const fullUrl = `${SITE_URL}${pagePath}`;
-      const priority = route === '/' ? '1.0' : (route.startsWith('/solutions') || route.startsWith('/products') ? '0.8' : '0.5');
+      const priority =
+        route === '/'
+          ? '1.0'
+          : route === '/drayage-ai'
+            ? '0.9'
+            : route.startsWith('/solutions') || route.startsWith('/products')
+              ? '0.8'
+              : '0.5';
 
       xml += `  <url>\n`;
       xml += `    <loc>${fullUrl}</loc>\n`;
