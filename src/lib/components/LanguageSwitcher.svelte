@@ -64,7 +64,8 @@
 
   function handleSelect(loc?: string) {
     if (loc && typeof document !== 'undefined' && isDrayageRoute) {
-      document.cookie = `PARAGLIDE_LOCALE=${loc}; path=/; max-age=34560000; SameSite=Lax`;
+      const secureFlag = typeof window !== 'undefined' && window.location.protocol === 'https:' ? '; Secure' : '';
+      document.cookie = `PARAGLIDE_LOCALE=${loc}; path=/; max-age=34560000; SameSite=Lax${secureFlag}`;
     }
     isOpen = false;
   }

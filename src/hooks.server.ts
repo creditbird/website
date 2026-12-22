@@ -47,10 +47,14 @@ const handleParaglide: Handle = async ({ event, resolve }) => {
 	);
 
 	if (setCookieLocale) {
+		const isHttps =
+			url.protocol === 'https:' ||
+			event.request.headers.get('x-forwarded-proto')?.split(',')[0].trim() === 'https';
+		const secureFlag = isHttps ? '; Secure' : '';
 		const headers = new Headers(response.headers);
 		headers.append(
 			'set-cookie',
-			`${LOCALE_COOKIE}=${setCookieLocale}; Path=/; Max-Age=${LOCALE_COOKIE_MAX_AGE}; SameSite=Lax`
+			`${LOCALE_COOKIE}=${setCookieLocale}; Path=/; Max-Age=${LOCALE_COOKIE_MAX_AGE}; SameSite=Lax${secureFlag}`
 		);
 		return new Response(response.body, {
 			status: response.status,

@@ -67,7 +67,11 @@
 
   function turnstileAction(node: HTMLElement) {
     let isDestroyed = false;
+    let loadTriggered = false;
     let widgetId: string | null = null;
+    let observer: IntersectionObserver | null = null;
+    const observeTarget = node.closest('section') ?? node.closest('form') ?? node;
+    const formTarget = node.closest('form');
 
     const renderWidget = () => {
       if (isDestroyed) return;
@@ -98,7 +102,13 @@
       }
     };
 
-    if (typeof window !== 'undefined') {
+    const triggerLoad = () => {
+      if (isDestroyed || loadTriggered) return;
+      loadTriggered = true;
+      observer?.disconnect();
+      observer = null;
+      formTarget?.removeEventListener('focusin', triggerLoad);
+
       loadTurnstile()
         .then(() => {
           if (!isDestroyed) renderWidget();
@@ -106,11 +116,30 @@
         .catch((err) => {
           console.error('[Turnstile Script Load Error]:', err);
         });
+    };
+
+    if (typeof window !== 'undefined') {
+      if ('IntersectionObserver' in window) {
+        observer = new IntersectionObserver(
+          (entries) => {
+            if (entries.some((entry) => entry.isIntersecting)) {
+              triggerLoad();
+            }
+          },
+          { rootMargin: '300px' }
+        );
+        observer.observe(observeTarget);
+        formTarget?.addEventListener('focusin', triggerLoad, { once: true });
+      } else {
+        triggerLoad();
+      }
     }
 
     return () => {
       isDestroyed = true;
       turnstileToken = '';
+      observer?.disconnect();
+      formTarget?.removeEventListener('focusin', triggerLoad);
       if (widgetId && typeof window !== 'undefined' && (window as any).turnstile) {
         try {
           (window as any).turnstile.remove(widgetId);

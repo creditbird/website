@@ -6,14 +6,27 @@ import { sendLeadNotificationEmail, type LeadSubmission } from '$lib/server/emai
 import { verifyTurnstileToken, type TurnstileLocale } from '$lib/server/turnstile';
 
 const ALLOWED_FLEET_SIZES = new Set(['10-25', '26-80', '80+', 'forwarder']);
+const MAX_BODY_BYTES = 16384;
+const FIELD_LIMITS = {
+  fullName: 150,
+  company: 150,
+  primaryPorts: 150,
+  email: 254,
+  phone: 40,
+  notes: 2000,
+  turnstileToken: 2048
+} as const;
 
 const API_MESSAGES: Record<
   TurnstileLocale,
   {
+    payloadTooLarge: string;
+    invalidJson: string;
     missingBasic: string;
     missingDrayage: string;
     invalidEmail: string;
     invalidFleetSize: string;
+    fieldTooLong: string;
     turnstileFallback: string;
     successDefault: string;
     successDrayage: string;
@@ -21,10 +34,13 @@ const API_MESSAGES: Record<
   }
 > = {
   vi: {
+    payloadTooLarge: 'Dữ liệu gửi lên vượt quá giới hạn dung lượng cho phép (tối đa 16KB).',
+    invalidJson: 'Dữ liệu gửi lên không đúng định dạng JSON hợp lệ.',
     missingBasic: 'Vui lòng cung cấp đầy đủ họ tên, email và số điện thoại.',
     missingDrayage: 'Vui lòng cung cấp đầy đủ họ tên, tên doanh nghiệp, email, SĐT Zalo/WhatsApp và cụm cảng hoạt động.',
     invalidEmail: 'Địa chỉ email không hợp lệ. Vui lòng kiểm tra lại.',
     invalidFleetSize: 'Quy mô đội xe không hợp lệ. Vui lòng chọn một trong các mức quy mô hiển thị.',
+    fieldTooLong: 'Một hoặc nhiều trường thông tin vượt quá độ dài tối đa cho phép. Vui lòng rút gọn và thử lại.',
     turnstileFallback: 'Xác thực bảo mật Turnstile không thành công. Vui lòng thử lại.',
     successDefault:
       'Yêu cầu tư vấn của quý khách đã được lưu trữ thành công. Chuyên viên của CreditBird sẽ liên hệ lại trong ngày làm việc.',
@@ -33,10 +49,13 @@ const API_MESSAGES: Record<
     serverError: 'Có lỗi xảy ra khi tiếp nhận thông tin. Quý khách vui lòng gọi trực tiếp hotline +84 932 640 968.'
   },
   en: {
+    payloadTooLarge: 'Request payload exceeds the maximum allowed size (16KB).',
+    invalidJson: 'Invalid JSON request body.',
     missingBasic: 'Please provide your full name, work email, and phone number.',
     missingDrayage: 'Please fill in your full name, company name, work email, WhatsApp/Zalo number, and primary ports.',
     invalidEmail: 'Please enter a valid work email address.',
     invalidFleetSize: 'Invalid fleet size selection. Please choose one of the listed options.',
+    fieldTooLong: 'One or more fields exceed the maximum allowed length. Please shorten your input and try again.',
     turnstileFallback: 'Cloudflare Turnstile verification failed. Please try again.',
     successDefault: 'Your inquiry has been received. A CreditBird specialist will get back to you within one business day.',
     successDrayage:
@@ -49,11 +68,41 @@ function cleanString(value: unknown): string {
   return typeof value === 'string' ? value.trim() : '';
 }
 
+function detectFallbackLocale(request: Request): TurnstileLocale {
+  const acceptLang = request.headers.get('accept-language')?.toLowerCase() || '';
+  return acceptLang.startsWith('en') ? 'en' : 'vi';
+}
+
 export const POST: RequestHandler = async ({ request, getClientAddress }) => {
-  let responseLocale: TurnstileLocale = 'vi';
+  let responseLocale: TurnstileLocale = detectFallbackLocale(request);
 
   try {
-    const data = (await request.json()) as Record<string, unknown>;
+    // 0. Chặn payload quá lớn qua Content-Length trước khi đọc body
+    const contentLengthHeader = request.headers.get('content-length');
+    if (contentLengthHeader) {
+      const declaredLength = Number(contentLengthHeader);
+      if (Number.isFinite(declaredLength) && declaredLength > MAX_BODY_BYTES) {
+        return json({ success: false, error: API_MESSAGES[responseLocale].payloadTooLarge }, { status: 413 });
+      }
+    }
+
+    const rawBody = await request.text();
+    if (new TextEncoder().encode(rawBody).byteLength > MAX_BODY_BYTES) {
+      return json({ success: false, error: API_MESSAGES[responseLocale].payloadTooLarge }, { status: 413 });
+    }
+
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(rawBody);
+    } catch {
+      return json({ success: false, error: API_MESSAGES[responseLocale].invalidJson }, { status: 400 });
+    }
+
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return json({ success: false, error: API_MESSAGES[responseLocale].invalidJson }, { status: 400 });
+    }
+
+    const data = parsed as Record<string, unknown>;
 
     const rawLocale = cleanString(data.locale).toLowerCase();
     responseLocale = rawLocale === 'en' ? 'en' : 'vi';
@@ -70,6 +119,19 @@ export const POST: RequestHandler = async ({ request, getClientAddress }) => {
     const rawMessage = cleanString(data.notes) || cleanString(data.message);
     const turnstileToken = cleanString(data.turnstileToken);
 
+    // Áp trần độ dài từng trường dữ liệu
+    if (
+      fullName.length > FIELD_LIMITS.fullName ||
+      company.length > FIELD_LIMITS.company ||
+      primaryPorts.length > FIELD_LIMITS.primaryPorts ||
+      email.length > FIELD_LIMITS.email ||
+      phone.length > FIELD_LIMITS.phone ||
+      rawMessage.length > FIELD_LIMITS.notes ||
+      turnstileToken.length > FIELD_LIMITS.turnstileToken
+    ) {
+      return json({ success: false, error: copy.fieldTooLong }, { status: 400 });
+    }
+
     const isDrayageLanding = source === 'drayage-ai-landing' || cleanString(data.useCase) === 'drayage-ai';
     const useCase = cleanString(data.useCase) || (isDrayageLanding ? 'drayage-ai' : 'software');
 
@@ -77,7 +139,7 @@ export const POST: RequestHandler = async ({ request, getClientAddress }) => {
       if (!fullName || !company || !email || !phone || !primaryPorts) {
         return json({ success: false, error: copy.missingDrayage }, { status: 400 });
       }
-      if (fleetSize && !ALLOWED_FLEET_SIZES.has(fleetSize)) {
+      if (!ALLOWED_FLEET_SIZES.has(fleetSize)) {
         return json({ success: false, error: copy.invalidFleetSize }, { status: 400 });
       }
     } else if (!fullName || !email || !phone) {
