@@ -16,6 +16,7 @@
     secondaryBtnHref,
     secondaryBtnAction,
     terminalCommand,
+    headerAction,
     children
   }: {
     eyebrow: string;
@@ -31,6 +32,7 @@
     secondaryBtnHref?: string;
     secondaryBtnAction?: () => void;
     terminalCommand?: string;
+    headerAction?: Snippet;
     children?: Snippet;
   } = $props();
 
@@ -57,18 +59,25 @@
       <div class="snap-card free-flow flex flex-col grid-ring bg-background text-foreground px-1gu py-2gu sm:p-2gu">
         <div class="flex flex-col gap-4 max-w-44gu">
           
-          <!-- Technical Eyebrow & Spec Badge -->
-          <div class="flex items-center gap-3 flex-wrap">
-            <span class="snap-badge badge-sm font-mono uppercase tracking-widest flex h-(--grid-unit) items-center shrink-0 max-w-full whitespace-nowrap grid-ring w-fit px-3 text-eyebrow-foreground bg-eyebrow-background gap-1.5 self-start">
-              {#if EyebrowIcon}
-                <EyebrowIcon size={13} class="text-[#60a5fa]" />
-              {/if}
-              {eyebrow}
-            </span>
-            {#if specBadge}
-              <span class="text-xs font-mono text-muted-foreground tracking-tight">
-                {specBadge}
+          <!-- Technical Eyebrow, Spec Badge & Optional Top-Right Action -->
+          <div class="flex items-center justify-between gap-3 flex-wrap">
+            <div class="flex items-center gap-3 flex-wrap min-w-0">
+              <span class="snap-badge badge-sm font-mono uppercase tracking-widest flex h-(--grid-unit) items-center shrink-0 max-w-full whitespace-nowrap grid-ring w-fit px-3 text-eyebrow-foreground bg-eyebrow-background gap-1.5 self-start">
+                {#if EyebrowIcon}
+                  <EyebrowIcon size={13} class="text-[#60a5fa] shrink-0" />
+                {/if}
+                <span class="truncate">{eyebrow}</span>
               </span>
+              {#if specBadge}
+                <span class="text-xs font-mono text-muted-foreground tracking-tight">
+                  {specBadge}
+                </span>
+              {/if}
+            </div>
+            {#if headerAction}
+              <div class="shrink-0">
+                {@render headerAction()}
+              </div>
             {/if}
           </div>
 
@@ -94,7 +103,7 @@
                     class="btn-cta-primary !h-11 !px-6 text-xs font-semibold flex items-center justify-center gap-2"
                   >
                     {#if PrimaryBtnIcon}
-                      <PrimaryBtnIcon size={15} />
+                      <PrimaryBtnIcon size={15} class="shrink-0" />
                     {/if}
                     <span>{primaryBtnText}</span>
                   </a>
@@ -105,7 +114,7 @@
                     class="btn-cta-primary !h-11 !px-6 text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
                   >
                     {#if PrimaryBtnIcon}
-                      <PrimaryBtnIcon size={15} />
+                      <PrimaryBtnIcon size={15} class="shrink-0" />
                     {/if}
                     <span>{primaryBtnText}</span>
                   </button>
@@ -150,10 +159,10 @@
                 title="Copy to clipboard"
               >
                 {#if copied}
-                  <Check size={12} class="text-[#60a5fa]" />
+                  <Check size={12} class="text-[#60a5fa] shrink-0" />
                   <span class="text-[11px] text-[#60a5fa] font-mono">COPIED</span>
                 {:else}
-                  <Copy size={12} />
+                  <Copy size={12} class="shrink-0" />
                   <span class="text-[11px] font-mono">COPY</span>
                 {/if}
               </button>

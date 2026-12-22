@@ -14,9 +14,10 @@ export interface LeadSubmission {
 
 export const SERVICE_LABELS: Record<string, string> = {
   software: 'Phát triển Phần mềm theo yêu cầu (Web / Mobile Apps)',
-  erp: 'Hệ sinh thái Quản trị ERP & CRM Doanh nghiệp (RustSale)',
+  erp: 'Hệ sinh thái Quản trị ERP & CRM Doanh nghiệp (RSale)',
   scent: 'Giải pháp Tiếp thị Mùi hương & Máy khuếch tán HVAC (Scent Marketing)',
-  it: 'Cung ứng Nhân sự IT & Biệt đội Công nghệ Chuyên trách'
+  it: 'Cung ứng Nhân sự IT & Biệt đội Công nghệ Chuyên trách',
+  'drayage-ai': 'Drayage AI — Free 48-Hour 5-Photo Accuracy Audit'
 };
 
 function escapeHtml(str: string): string {
@@ -46,46 +47,35 @@ function formatVietnamTime(isoString: string): string {
   }
 }
 
-/**
- * Gửi email thông báo lead tư vấn mới đến ban quản trị CreditBird
- */
-export async function sendLeadNotificationEmail(submission: LeadSubmission): Promise<{
-  success: boolean;
-  id?: string;
-  error?: string;
-}> {
-  const apiKey = env.RESEND_API_KEY || process.env.RESEND_API_KEY;
-  if (!apiKey) {
-    console.error('[CreditBird Email] RESEND_API_KEY is not configured in environment.');
-    return { success: false, error: 'RESEND_API_KEY is missing' };
-  }
-
-  const resend = new Resend(apiKey);
-
-  const fromEmail = env.RESEND_FROM_EMAIL || process.env.RESEND_FROM_EMAIL || 'CreditBird <contact@creditbirdtech.com>';
-  const toEmail = env.RESEND_NOTIFICATION_EMAIL || process.env.RESEND_NOTIFICATION_EMAIL || 'tymon3568@gmail.com';
-
+export function buildLeadEmailContent(submission: LeadSubmission): {
+  subject: string;
+  textBody: string;
+  htmlBody: string;
+} {
   const serviceName = SERVICE_LABELS[submission.useCase || ''] || submission.useCase || 'Chưa xác định';
   const formattedTime = formatVietnamTime(submission.timestamp);
+  const cleanFullName = submission.fullName.replace(/[\r\n]+/g, ' ').trim();
+  const cleanId = submission.id.replace(/[\r\n]+/g, ' ').trim();
 
-  const safeName = escapeHtml(submission.fullName);
+  const safeName = escapeHtml(cleanFullName);
   const safeEmail = escapeHtml(submission.email);
   const safePhone = escapeHtml(submission.phone);
   const safeCompany = escapeHtml(submission.company || 'Chưa cung cấp');
   const safeService = escapeHtml(serviceName);
   const safeNotes = submission.notes ? escapeHtml(submission.notes).replace(/\n/g, '<br/>') : '<em>Không có ghi chú thêm</em>';
 
-  const subject = `[CreditBird Lead] Yêu cầu tư vấn mới từ ${submission.fullName} (${submission.id})`;
+  const subject = `[CreditBird Lead] Yêu cầu tư vấn mới từ ${cleanFullName} (${cleanId})`;
+  const safeSubject = escapeHtml(subject);
 
   const textBody = `
 ==============================================
 CREDITBIRD TECH - YÊU CẦU TƯ VẤN MỚI
 ==============================================
-Mã yêu cầu: ${submission.id}
+Mã yêu cầu: ${cleanId}
 Thời gian nhận: ${formattedTime}
 
 THÔNG TIN KHÁCH HÀNG:
-- Họ và tên: ${submission.fullName}
+- Họ và tên: ${cleanFullName}
 - Số điện thoại: ${submission.phone}
 - Email: ${submission.email}
 - Doanh nghiệp: ${submission.company || 'Chưa cung cấp'}
@@ -106,7 +96,7 @@ Email hệ thống tự động CreditBird.
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${subject}</title>
+  <title>${safeSubject}</title>
 </head>
 <body style="margin: 0; padding: 24px 0; background-color: #f1f5f9; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #0f172a; line-height: 1.5;">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
@@ -129,7 +119,7 @@ Email hệ thống tự động CreditBird.
                   </td>
                   <td align="right" valign="top">
                     <span style="display: inline-block; background-color: rgba(34, 67, 156, 0.4); border: 1px solid #38bdf8; color: #38bdf8; font-family: monospace; font-size: 11px; padding: 4px 10px; border-radius: 4px; font-weight: 600;">
-                      ${escapeHtml(submission.id)}
+                      ${escapeHtml(cleanId)}
                     </span>
                   </td>
                 </tr>
@@ -195,7 +185,7 @@ Email hệ thống tự động CreditBird.
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
                 <tr>
                   <td style="padding-right: 8px;" width="50%">
-                    <a href="mailto:${safeEmail}?subject=Re: [CreditBird] Tư vấn giải pháp cho ${encodeURIComponent(submission.fullName)}" style="display: block; text-align: center; background-color: #22439c; color: #ffffff; text-decoration: none; padding: 12px 18px; border-radius: 6px; font-size: 13px; font-weight: 600;">
+                    <a href="mailto:${safeEmail}?subject=Re: [CreditBird] Tư vấn giải pháp cho ${encodeURIComponent(cleanFullName)}" style="display: block; text-align: center; background-color: #22439c; color: #ffffff; text-decoration: none; padding: 12px 18px; border-radius: 6px; font-size: 13px; font-weight: 600;">
                       ✉️ Trả lời Email
                     </a>
                   </td>
@@ -229,6 +219,30 @@ Email hệ thống tự động CreditBird.
 </body>
 </html>
 `.trim();
+
+  return { subject, textBody, htmlBody };
+}
+
+/**
+ * Gửi email thông báo lead tư vấn mới đến ban quản trị CreditBird
+ */
+export async function sendLeadNotificationEmail(submission: LeadSubmission): Promise<{
+  success: boolean;
+  id?: string;
+  error?: string;
+}> {
+  const apiKey = env.RESEND_API_KEY || process.env.RESEND_API_KEY;
+  if (!apiKey) {
+    console.error('[CreditBird Email] RESEND_API_KEY is not configured in environment.');
+    return { success: false, error: 'RESEND_API_KEY is missing' };
+  }
+
+  const resend = new Resend(apiKey);
+
+  const fromEmail = env.RESEND_FROM_EMAIL || process.env.RESEND_FROM_EMAIL || 'CreditBird <contact@creditbirdtech.com>';
+  const toEmail = env.RESEND_NOTIFICATION_EMAIL || process.env.RESEND_NOTIFICATION_EMAIL || 'tymon3568@gmail.com';
+
+  const { subject, textBody, htmlBody } = buildLeadEmailContent(submission);
 
   try {
     const { data, error } = await resend.emails.send({
