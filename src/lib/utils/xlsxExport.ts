@@ -534,7 +534,7 @@ export function buildDrayageSandboxSheets(state: SandboxExportState): SheetSpec[
             'BK-DEMO-2612-881',
             'SPDU4829108',
             'VALID (2252 mod 11 = 8)',
-            '-',
+            '—',
             c2Route,
             'Day 1 · Handwritten Lift Slip',
             isVi ? 450000 : 18,
@@ -757,6 +757,6 @@ export function downloadDrayageSandboxXlsx(
   document.body.appendChild(anchor);
   anchor.click();
   document.body.removeChild(anchor);
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  window.setTimeout(() => URL.revokeObjectURL(url), 5000);
   return bytes.byteLength;
 }

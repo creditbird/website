@@ -874,7 +874,7 @@
                   <span class="font-mono text-[11px] text-[#cbd5e1]">DN-DM-2026-4108 · GHDU3928411</span>
                   <span class="font-mono text-[11px] text-[#93c5fd]">24 Pallets · 18,400 kg · 4,850 SAR</span>
                 </div>
-                <div dir="rtl" lang="ar" class="flex flex-col gap-1 text-right sm:border-r sm:border-[rgba(74,144,226,0.22)] sm:pr-3">
+                <div dir="rtl" lang="ar" class="flex flex-col gap-1 text-right sm:border-l sm:border-[rgba(74,144,226,0.22)] sm:pl-3">
                   <span class="text-[11px] text-[#94a3b8]">إشعار تسليم بضاعة (POD)</span>
                   <span class="text-sm font-bold text-white">شركة النور للتجارة الصناعية (تجريبي)</span>
                   <span class="text-xs text-[#cbd5e1]">رقم الإرسالية: DN-DM-2026-4108 · الدمام</span>

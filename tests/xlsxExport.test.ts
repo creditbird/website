@@ -158,4 +158,24 @@ describe('Zero-dep OOXML (.xlsx) generator & security guards', () => {
     expect(sheet2).toContain('26.4207° N, 50.0888° E');
     expect(sheet2).toContain('SHA256:9F84C2E1B7D0A4');
   });
+
+  test('unmerged CASE-02A uses clean em-dash placeholder without triggering formula-escape quote', () => {
+    const bytes = buildDrayageSandboxXlsx({
+      locale: 'en',
+      case1Decision: 'pending',
+      case2Merged: false,
+      case2TestedContainer: 'SPDU4829108',
+      case2TestedValid: true,
+      case3Confirmed: false,
+      case3ConfirmedAt: null,
+      case3AuditHash: null,
+      generatedAt: '2026-12-29T08:16:00Z'
+    });
+
+    const files = parseZipStore(bytes);
+    const sheet1 = files.get('xl/worksheets/sheet1.xml') ?? '';
+    expect(sheet1).toContain('CASE-02A');
+    expect(sheet1).toContain('>—</t>');
+    expect(sheet1).not.toContain('&apos;-</t>');
+  });
 });
