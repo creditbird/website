@@ -6,7 +6,6 @@
   import BlueprintSubpageHero from '$lib/components/BlueprintSubpageHero.svelte';
   import BlueprintMetricsBar from '$lib/components/BlueprintMetricsBar.svelte';
   import BlueprintGridSection from '$lib/components/BlueprintGridSection.svelte';
-  import BlueprintSplitShowcase from '$lib/components/BlueprintSplitShowcase.svelte';
   import BlueprintCtaSection from '$lib/components/BlueprintCtaSection.svelte';
   import DrayageWorkflowDemo from '$lib/components/DrayageWorkflowDemo.svelte';
   import DrayageAuditForm from '$lib/components/DrayageAuditForm.svelte';
@@ -91,13 +90,6 @@
       sublabel: m.drayage_metric_4_sub(),
       color: '#22439c'
     }
-  ]);
-
-  const demoBullets = $derived([
-    { title: m.drayage_demo_bullet_1_title(), text: m.drayage_demo_bullet_1_text() },
-    { title: m.drayage_demo_bullet_2_title(), text: m.drayage_demo_bullet_2_text() },
-    { title: m.drayage_demo_bullet_3_title(), text: m.drayage_demo_bullet_3_text() },
-    { title: m.drayage_demo_bullet_4_title(), text: m.drayage_demo_bullet_4_text() }
   ]);
 
   const painItems = $derived([
@@ -370,19 +362,46 @@
       {metrics}
     />
 
-    <!-- 3. 60-Second Workflow Demo & Interactive Simulation (Dark Cyanotype) -->
-    <BlueprintSplitShowcase
+    <!-- 3. Interactive Stress-Test Sandbox & 60s Video Demo (Dark Cyanotype Full-Width Strict 32px Grid) -->
+    <section
       id="workflow-demo"
-      theme="dark"
-      eyebrow={m.drayage_demo_eyebrow()}
-      title={m.drayage_demo_title()}
-      description={m.drayage_demo_desc()}
-      bullets={demoBullets}
-      linkText={m.drayage_demo_cta()}
-      linkUrl="#free-audit-form"
+      class="relative theme-cobalt-primary dark bg-background text-foreground"
+      style="--section-accent:var(--cobalt-accent, #60a5fa)"
     >
-      <DrayageWorkflowDemo />
-    </BlueprintSplitShowcase>
+      <div class="strict-grid relative z-2 py-1gu">
+        <div class="flex flex-col gap-2gu">
+          <div class="snap-card free-flow flex flex-col grid-ring bg-background text-foreground px-1gu py-1gu sm:p-2gu">
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-1gu">
+              <div class="flex flex-col gap-3 max-w-40gu">
+                <span class="snap-badge badge-sm font-mono uppercase tracking-widest flex h-1gu items-center shrink-0 max-w-full whitespace-nowrap grid-ring w-fit px-3 text-eyebrow-foreground bg-eyebrow-background self-start">
+                  {m.drayage_demo_eyebrow()}
+                </span>
+                <h2 class="h3 font-bold tracking-tight text-foreground">
+                  {m.drayage_demo_title()}
+                </h2>
+                <p class="p-md text-muted-foreground leading-relaxed">
+                  {m.drayage_demo_desc()}
+                </p>
+              </div>
+              <div class="shrink-0">
+                <a
+                  href="#free-audit-form"
+                  class="inline-flex items-center gap-2 font-mono text-xs font-semibold hover:underline"
+                  style="color:var(--section-accent)"
+                >
+                  <span>{m.drayage_demo_cta()}</span>
+                  <ArrowRight size={13} class="shrink-0" />
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div class="snap-card sandbox-snap-card free-flow flex flex-col grid-ring bg-[#0a1329] text-[#e2e8f0]">
+            <DrayageWorkflowDemo />
+          </div>
+        </div>
+      </div>
+    </section>
 
     <!-- 4. 3 Pain Layers (Crisp Light Blueprint) -->
     <BlueprintGridSection
@@ -562,3 +581,12 @@
     <DemoModal isOpen={isDemoOpen} onclose={closeDemo} />
   {/if}
 </div>
+
+<style>
+  @supports (height: calc-size(auto, size)) {
+    .sandbox-snap-card {
+      --_card-h: calc-size(auto, round(up, size, var(--grid-unit-base, var(--grid-unit, 32px))));
+      --_card-mh: calc-size(auto, round(up, size, var(--grid-unit-base, var(--grid-unit, 32px))));
+    }
+  }
+</style>
